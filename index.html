@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Posada Navideña 2026 • Raspa y Gana</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red-deep: #6b0f1a;
+      --red-festive: #9b1b29;
+      --pine-dark: #0f2e22;
+      --pine-mid: #184735;
+      --gold-light: #f9e29c;
+      --gold-mid: #d4af37;
+      --gold-dark: #997515;
+      --cream: #fdf8f0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--pine-dark);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(155, 27, 41, 0.28) 0%, transparent 50%),
+        linear-gradient(160deg, #0b241a 0%, #143829 45%, #3b0d14 100%);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Sutil nieve / destellos de fondo */
+    .snow-particle {
+      position: fixed;
+      top: -10px;
+      background: radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(249,226,156,0.2) 70%, transparent 100%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10px) translateX(0); opacity: 0; }
+      15% { opacity: 0.8; }
+      85% { opacity: 0.7; }
+      100% { transform: translateY(105vh) translateX(18px); opacity: 0; }
+    }
+
+    /* Borde dorado elegante */
+    .gold-border-card {
+      background: linear-gradient(145deg, rgba(24, 58, 44, 0.92), rgba(14, 37, 28, 0.96));
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 1px rgba(249, 226, 156, 0.15);
+    }
+
+    .gold-pill {
+      background: linear-gradient(135deg, #f6e099 0%, #d4af37 50%, #aa8018 100%);
+      color: #1f1404;
+    }
+
+    .gold-text-gradient {
+      background: linear-gradient(135deg, #fff2c2 0%, #e5c158 50%, #c49726 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Contenedor Raspa y Gana */
+    .scratch-wrapper {
+      position: relative;
+      width: 100%;
+      height: 175px;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      border: 2px solid rgba(212, 175, 55, 0.75);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 0 20px rgba(212, 175, 55, 0.25);
+      background: radial-gradient(circle at center, #fffdf8 0%, #f5ebd6 100%);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      cursor: grab;
+      transition: opacity 0.65s ease;
+    }
+
+    #scratchCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Animación de brillo periódico sobre la capa antes de raspar */
+    .shimmer-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 11;
+      pointer-events: none;
+      background: linear-gradient(
+        115deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.45) 48%,
+        rgba(255, 255, 255, 0.1) 55%,
+        transparent 70%
+      );
+      background-size: 250% 100%;
+      animation: shimmerMove 3.2s infinite ease-in-out;
+      transition: opacity 0.4s ease;
+    }
+
+    @keyframes shimmerMove {
+      0% { background-position: 140% 0; }
+      100% { background-position: -80% 0; }
+    }
+
+    /* Canvas de confeti */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Scrollbar personalizada para panel organizador */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 46, 34, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-emerald-950">
+
+  <!-- Partículas ambientales -->
+  <div id="snowContainer" aria-hidden="true"></div>
+  <!-- Canvas para celebración de confeti -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Toast de notificación (reemplaza alert) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+    <div class="bg-emerald-950/95 border border-amber-400/70 text-amber-100 px-5 py-3 rounded-full shadow-2xl text-sm font-medium flex items-center gap-2 backdrop-blur-md">
+      <span id="toastIcon">✨</span>
+      <span id="toastText">Copiado al portapapeles</span>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VISTA 1: INVITACIÓN DIGITAL CON RASPA Y GANA              -->
+  <!-- ========================================================= -->
+  <main id="invitationView" class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-8 sm:py-12">
+    <div class="w-full max-w-md gold-border-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+      
+      <!-- Adornos esquineros -->
+      <div class="absolute top-0 left-0 w-24 h-24 bg-gradient-to-br from-amber-300/15 to-transparent rounded-br-full pointer-events-none"></div>
+      <div class="absolute bottom-0 right-0 w-28 h-28 bg-gradient-to-tl from-red-600/20 to-transparent rounded-tl-full pointer-events-none"></div>
+
+      <!-- Encabezado VIP y Número de Invitado -->
+      <div class="flex items-center justify-between gap-2 mb-5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase gold-pill shadow-sm">
+          <span>🎄</span> Pase VIP • Invitado #<span id="guestNumberBadge">1</span>
+        </span>
+        <span class="text-xs font-semibold text-amber-200/80 tracking-widest uppercase">Edición 2026</span>
+      </div>
+
+      <!-- Título Principal -->
+      <div class="text-center mb-6">
+        <p class="text-xs sm:text-sm uppercase tracking-[0.25em] text-amber-300/90 font-semibold mb-1.5">
+          Estás cordialmente invitado a nuestra
+        </p>
+        <h1 class="font-display text-3xl sm:text-4xl font-extrabold gold-text-gradient leading-tight drop-shadow">
+          Posada Navideña
+        </h1>
+        <div class="flex items-center justify-center gap-3 mt-3">
+          <span class="h-[1px] w-12 bg-gradient-to-r from-transparent to-amber-400/60"></span>
+          <span class="text-amber-300 text-sm">✦</span>
+          <span class="h-[1px] w-12 bg-gradient-to-l from-transparent to-amber-400/60"></span>
+        </div>
+      </div>
+
+      <!-- Detalles del Evento -->
+      <div class="grid grid-cols-2 gap-3 mb-6 text-left">
+        <!-- Fecha -->
+        <div class="bg-black/25 border border-amber-400/25 rounded-2xl p-3.5 backdrop-blur-sm">
+          <div class="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider mb-1">
+            <span>📅</span> Fecha
+          </div>
+          <p class="text-sm sm:text-base font-bold text-amber-50 leading-snug">24 de diciembre</p>
+          <p class="text-xs text-amber-200/75">2026</p>
+        </div>
+
+        <!-- Hora -->
+        <div class="bg-black/25 border border-amber-400/25 rounded-2xl p-3.5 backdrop-blur-sm">
+          <div class="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider mb-1">
+            <span>🕕</span> Hora
+          </div>
+          <p class="text-sm sm:text-base font-bold text-amber-50 leading-snug">6:00 PM</p>
+          <p class="text-xs text-amber-200/75">¡Llega a tiempo!</p>
+        </div>
+
+        <!-- Lugar -->
+        <div class="col-span-2 bg-black/25 border border-amber-400/25 rounded-2xl p-3.5 backdrop-blur-sm flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider mb-0.5">
+              <span>📍</span> Lugar
+            </div>
+            <p class="text-sm sm:text-base font-bold text-amber-50">En mi casa</p>
+          </div>
+          <span class="text-2xl opacity-85">🏠</span>
+        </div>
+
+        <!-- Código de vestimenta -->
+        <div class="col-span-2 bg-gradient-to-r from-red-950/70 via-red-900/50 to-red-950/70 border border-amber-400/40 rounded-2xl p-4 backdrop-blur-sm">
+          <div class="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider mb-1">
+            <span>👕</span> Código de Vestimenta Obligatorio
+          </div>
+          <p class="text-sm sm:text-base font-extrabold text-white">
+            Pantalón de pijama y la T-shirt
+          </p>
+          <p class="text-xs text-amber-200/85 mt-1">
+            Raspa abajo para descubrir el eslogan único que irá en tu camisa 👇
+          </p>
+        </div>
+      </div>
+
+      <!-- SECCIÓN RASPA Y GANA -->
+      <div class="mb-5">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+            <span>🪙</span> Tu Eslogan Exclusivo
+          </span>
+          <span id="scratchStatusText" class="text-xs text-amber-200/80 font-medium">
+            Desliza tu dedo para raspar
+          </span>
+        </div>
+
+        <div class="scratch-wrapper" id="scratchWrapper">
+          <!-- Contenido revelado debajo del canvas -->
+          <div class="absolute inset-0 flex flex-col items-center justify-center p-5 text-center z-0">
+            <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-red-800/80 mb-1.5">
+              ★ Eslogan Asignado #<span id="revealedGuestNum">1</span> ★
+            </span>
+            <p id="sloganDisplay" class="font-display text-xl sm:text-2xl font-extrabold text-emerald-950 leading-snug px-2">
+              Cargando...
+            </p>
+            <span class="mt-2 inline-block text-[11px] font-semibold text-amber-800 bg-amber-200/70 px-2.5 py-0.5 rounded-full">
+              ¡Único e irrepetible!
+            </span>
+          </div>
+
+          <!-- Brillo animado sobre la tarjeta sin raspar -->
+          <div id="shimmerOverlay" class="shimmer-overlay"></div>
+
+          <!-- Capa raspable HTML5 Canvas -->
+          <canvas id="scratchCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Acciones Post-Revelado -->
+      <div id="postRevealActions" class="hidden space-y-2.5 transition-all duration-500">
+        <button id="copySloganBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl gold-pill font-bold text-sm sm:text-base shadow-lg hover:brightness-105 active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <span>📋</span> Copiar mi eslogan para la T-shirt
+        </button>
+        <div class="flex items-center justify-between pt-1 px-1">
+          <p class="text-[11px] text-amber-200/75">
+            📸 ¡Tómale screenshot y mándalo para tu camisa!
+          </p>
+          <button id="resetScratchBtn" type="button" class="text-[11px] text-amber-300/80 hover:text-amber-200 underline underline-offset-2">
+            Volver a raspar
+          </button>
+        </div>
+      </div>
+
+      <!-- Pie de tarjeta y acceso discreto al organizador -->
+      <div class="mt-6 pt-4 border-t border-amber-400/20 flex items-center justify-between text-xs text-amber-200/65">
+        <span>¡No faltes, habrá bochinche y coquito! 🥂</span>
+        <button id="openAdminBtn" type="button" title="Panel Organizador" class="p-2 -mr-2 rounded-xl text-amber-300/60 hover:text-amber-200 hover:bg-white/5 transition flex items-center gap-1">
+          <span>🔑</span>
+          <span class="text-[11px] font-medium">Organizador</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VISTA 2: PANEL DE ORGANIZADOR (CONTROL 60 INVITADOS)      -->
+  <!-- ========================================================= -->
+  <section id="adminView" class="hidden relative z-20 min-h-screen px-4 py-6 sm:py-10">
+    <div class="max-w-5xl mx-auto">
+      
+      <!-- Header Panel Organizador -->
+      <div class="gold-border-card rounded-3xl p-5 sm:p-7 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-400/20 pb-5">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider gold-pill mb-2">
+              <span>🎅</span> Control Maestro • 60 Invitados Únicos
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-amber-50">
+              Panel del Organizador
+            </h2>
+            <p class="text-xs sm:text-sm text-amber-200/80 mt-1">
+              Cada enlace del #1 al #60 tiene un eslogan fijo garantizado <strong>sin repeticiones</strong>. Asigna nombres y envíalos por WhatsApp.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="backToInviteBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-400/30 text-amber-100 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+              <span>🎟️</span> Ver Invitación
+            </button>
+            <button id="exportListBtn" type="button" class="px-4 py-2.5 rounded-xl gold-pill text-xs sm:text-sm font-bold shadow hover:brightness-105 transition flex items-center gap-1.5">
+              <span>📥</span> Copiar Lista para Camisas
+            </button>
+          </div>
+        </div>
+
+        <!-- Controles y Filtros -->
+        <div class="pt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="relative flex-1">
+            <input
+              id="searchGuestInput"
+              type="text"
+              placeholder="Buscar por número (ej. 14), nombre o eslogan..."
+              class="w-full bg-black/35 border border-amber-400/30 rounded-xl pl-10 pr-4 py-2.5 text-sm text-amber-50 placeholder-amber-200/45 focus:outline-none focus:border-amber-400"
+            />
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-300/70 text-sm">🔍</span>
+          </div>
+
+          <!-- Interruptor Mostrar / Ocultar Eslóganes (Anti-Spoiler) -->
+          <label class="inline-flex items-center justify-between sm:justify-start gap-3 bg-black/35 border border-amber-400/30 px-4 py-2.5 rounded-xl cursor-pointer select-none">
+            <span class="text-xs sm:text-sm font-medium text-amber-100">
+              Mostrar eslóganes asignados
+            </span>
+            <input id="toggleSlogansCheckbox" type="checkbox" class="sr-only peer" />
+            <div class="relative w-11 h-6 bg-emerald-950 border border-amber-400/40 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-amber-300 after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-600/50"></div>
+          </label>
+        </div>
+
+        <!-- Aviso si se abre como archivo local -->
+        <div id="localFileWarning" class="hidden mt-4 p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-100 leading-relaxed">
+          ⚠️ <strong>Nota importante:</strong> Estás viendo esta página en modo vista previa o archivo local. Cuando la subas a internet (por ejemplo en Netlify Drop, Vercel o GitHub Pages), los enlaces que copies aquí funcionarán directamente en el celular de tus invitados.
+        </div>
+      </div>
+
+      <!-- Lista de los 60 Invitados -->
+      <div id="guestsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- Se genera dinámicamente por JS -->
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    // =========================================================================
+    // 1. LISTA MAESTRA DE 60 ESLÓGANES ÚNICOS (1 A 1 SIN REPETICIÓN)
+    // =========================================================================
+    const SLOGANS = [
+      "No era mi plan, pero aquí estoy.",
+      "Santa knows my reputation.",
+      "Demasiado bello para portarme bien.",
+      "No me juzgues, es Navidad.",
+      "Familia en modo supervivencia.",
+      "I came. I ate. I left.",
+      "Mi regalo es mi presencia.",
+      "No soy el problema, soy la tradición.",
+      "Seasonal troublemaker.",
+      "En esta familia nadie es normal.",
+      "Aquí se vino a comer, no a socializar.",
+      "Más sazón que paciencia.",
+      "Navidad sin filtro.",
+      "Yo vine por el pernil.",
+      "Que empiece el bochinche.",
+      "Mucho espíritu, poca paciencia.",
+      "Boricua hasta debajo del árbol.",
+      "El coquito no se comparte.",
+      "Llegué tarde, pero llegué.",
+      "Aquí se celebra como se pueda.",
+      "Naughty looks good on me.",
+      "Santa, tú no viste nada.",
+      "Portarme bien no estaba en el presupuesto.",
+      "Too glam to give a damn.",
+      "No soy un angelito.",
+      "Besitos, chismes y malas decisiones.",
+      "El pecado también celebra Navidad.",
+      "Un poquito de amor y mucho peligro.",
+      "No prometo comportarme.",
+      "Más travieso que el Grinch.",
+      "Main character of Christmas.",
+      "La estrella de esta familia.",
+      "Born to steal the spotlight.",
+      "No compito, brillo.",
+      "The favorite. Obviously.",
+      "Belleza, actitud y espíritu navideño.",
+      "No necesito regalo, soy el regalo.",
+      "CEO of Christmas.",
+      "Too iconic for silent night.",
+      "Si me buscas, estoy comiendo.",
+      "I survived another family gathering.",
+      "No me tocó escoger, me tocó esta.",
+      "La oveja negra del arbolito.",
+      "Se reserva el derecho de bochinche.",
+      "Mi psicólogo necesita vacaciones.",
+      "En esta familia el drama es hereditario.",
+      "No somos perfectos, pero somos un espectáculo.",
+      "Warning: Christmas edition.",
+      "El favorito de alguien, supuestamente.",
+      "Don’t ask. Just pass the coquito.",
+      "Santa, yo no fui… pero sé quién fue.",
+      "No soy tóxica, soy edición limitada.",
+      "Portarme bien es una fantasía.",
+      "Kiss my mistletoe.",
+      "Mucho cuerpo para tan poca paciencia.",
+      "Dear Santa, delete my search history.",
+      "No vine a dar explicaciones, vine a beber.",
+      "El diablo también tiene espíritu navideño.",
+      "Santa’s favorite bad decision.",
+      "Si supieras lo que pienso, me cambias de familia."
+    ];
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL Y GESTIÓN DE PARÁMETROS URL
+    // =========================================================================
+    const STORAGE_KEY_NAMES = "posada2026_guest_names";
+    const STORAGE_KEY_SCRATCHED = "posada2026_scratched_ids";
+
+    let currentGuestId = 1;
+    let isAdminMode = false;
+    let isRevealed = false;
+    let showSlogansInAdmin = false;
+
+    function parseUrlState() {
+      const params = new URLSearchParams(window.location.search);
+      const rawId = params.get("invitado") || params.get("id");
+      const adminParam = params.get("admin");
+
+      if (adminParam === "1" || !rawId) {
+        // Si no hay parámetro ?invitado=, mostramos el Panel Organizador por defecto
+        // para que al abrir el link base tengas el control de los 60 enlaces.
+        isAdminMode = true;
+        currentGuestId = 1;
+      } else {
+        const parsed = parseInt(rawId, 10);
+        if (!isNaN(parsed) && parsed >= 1 && parsed <= 60) {
+          currentGuestId = parsed;
+          isAdminMode = false;
+        } else {
+          currentGuestId = 1;
+          isAdminMode = true;
+        }
+      }
+    }
+
+    function getSloganForGuest(guestId) {
+      const index = Math.max(0, Math.min(SLOGANS.length - 1, guestId - 1));
+      return SLOGANS[index];
+    }
+
+    function getBaseInviteUrl() {
+      return window.location.href.split("?")[0].split("#")[0];
+    }
+
+    function buildGuestUrl(guestId) {
+      return `${getBaseInviteUrl()}?invitado=${guestId}`;
+    }
+
+    // =========================================================================
+    // 3. PERSISTENCIA EN LOCALSTORAGE
+    // =========================================================================
+    function loadGuestNames() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_NAMES)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveGuestName(guestId, name) {
+      try {
+        const data = loadGuestNames();
+        if (name.trim()) {
+          data[guestId] = name.trim();
+        } else {
+          delete data[guestId];
+        }
+        localStorage.setItem(STORAGE_KEY_NAMES, JSON.stringify(data));
+      } catch (e) {
+        console.warn("No se pudo guardar en localStorage:", e);
+      }
+    }
+
+    function isGuestScratched(guestId) {
+      try {
+        const scratched = JSON.parse(localStorage.getItem(STORAGE_KEY_SCRATCHED)) || {};
+        return Boolean(scratched[guestId]);
+      } catch {
+        return false;
+      }
+    }
+
+    function setGuestScratched(guestId, value) {
+      try {
+        const scratched = JSON.parse(localStorage.getItem(STORAGE_KEY_SCRATCHED)) || {};
+        if (value) {
+          scratched[guestId] = true;
+        } else {
+          delete scratched[guestId];
+        }
+        localStorage.setItem(STORAGE_KEY_SCRATCHED, JSON.stringify(scratched));
+      } catch (e) {
+        console.warn("No se pudo guardar estado de raspado:", e);
+      }
+    }
+
+    // =========================================================================
+    // 4. UTILIDADES UI (TOAST Y COPIADO SEGURO EN IFRAMES)
+    // =========================================================================
+    let toastTimeout;
+    function showToast(message, icon = "✨") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").textContent = message;
+      document.getElementById("toastIcon").textContent = icon;
+
+      toast.classList.remove("opacity-0", "translate-y-3");
+      toast.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-3");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 2800);
+    }
+
+    function copyTextToClipboard(text, successMessage = "Copiado al portapapeles") {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      textArea.style.top = "0";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+
+      try {
+        document.execCommand("copy");
+        showToast(successMessage, "✅");
+      } catch (err) {
+        showToast("No se pudo copiar automáticamente", "⚠️");
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // =========================================================================
+    // 5. MOTOR DE RASPA Y GANA (HTML5 CANVAS RESPONSIVO TÁCTIL / MOUSE)
+    // =========================================================================
+    const scratchCanvas = document.getElementById("scratchCanvas");
+    const scratchWrapper = document.getElementById("scratchWrapper");
+    const shimmerOverlay = document.getElementById("shimmerOverlay");
+    const scratchStatusText = document.getElementById("scratchStatusText");
+    const postRevealActions = document.getElementById("postRevealActions");
+    const ctx = scratchCanvas.getContext("2d", { willReadFrequently: true });
+
+    let isDrawing = false;
+    let lastPoint = null;
+    let moveCounter = 0;
+
+    function initScratchCard(guestId) {
+      currentGuestId = guestId;
+      const slogan = getSloganForGuest(guestId);
+
+      document.getElementById("guestNumberBadge").textContent = guestId;
+      document.getElementById("revealedGuestNum").textContent = guestId;
+      document.getElementById("sloganDisplay").textContent = `“${slogan}”`;
+
+      if (isGuestScratched(guestId)) {
+        revealCompletely(false);
+      } else {
+        resetScratchSurface();
+      }
+    }
+
+    function resetScratchSurface() {
+      isRevealed = false;
+      moveCounter = 0;
+      scratchCanvas.style.opacity = "1";
+      scratchCanvas.style.pointerEvents = "auto";
+      shimmerOverlay.style.opacity = "1";
+      scratchStatusText.textContent = "Desliza tu dedo para raspar";
+      postRevealActions.classList.add("hidden");
+
+      const rect = scratchWrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const width = rect.width || 340;
+      const height = rect.height || 175;
+
+      scratchCanvas.width = width * dpr;
+      scratchCanvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Fondo metálico dorado texturizado
+      ctx.globalCompositeOperation = "source-over";
+      const grad = ctx.createLinearGradient(0, 0, width, height);
+      grad.addColorStop(0, "#e6c35c");
+      grad.addColorStop(0.28, "#f9e396");
+      grad.addColorStop(0.55, "#c99b26");
+      grad.addColorStop(0.82, "#f3d882");
+      grad.addColorStop(1, "#b28316");
+
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Textura sutil metálica (puntos y destellos)
+      for (let i = 0; i < 450; i++) {
+        const x = Math.random() * width;
+        const y = Math.random() * height;
+        const r = Math.random() * 1.4;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.22)" : "rgba(92,62,6,0.16)";
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Marco interior punteado elegante
+      ctx.strokeStyle = "rgba(82, 54, 4, 0.38)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(10, 10, width - 20, height - 20);
+      ctx.setLineDash([]);
+
+      // Texto de instrucción en la capa dorada
+      ctx.fillStyle = "#3b2503";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      ctx.font = "800 15px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("✨ ¡RASPA AQUÍ PARA DESCUBRIR ✨", width / 2, height / 2 - 12);
+
+      ctx.font = "700 13px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillStyle = "#573706";
+      ctx.fillText("EL ESLOGAN DE TU T-SHIRT!", width / 2, height / 2 + 12);
+    }
+
+    function getPointerPos(e) {
+      const rect = scratchCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function scratchAt(pos) {
+      if (isRevealed) return;
+      shimmerOverlay.style.opacity = "0";
+
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 34;
+
+      ctx.beginPath();
+      if (lastPoint) {
+        ctx.moveTo(lastPoint.x, lastPoint.y);
+        ctx.lineTo(pos.x, pos.y);
+      } else {
+        ctx.moveTo(pos.x, pos.y);
+        ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
+      }
+      ctx.stroke();
+      lastPoint = pos;
+
+      moveCounter++;
+      if (moveCounter % 8 === 0) {
+        checkScratchedPercentage();
+      }
+    }
+
+    function checkScratchedPercentage() {
+      if (isRevealed) return;
+      const w = scratchCanvas.width;
+      const h = scratchCanvas.height;
+      if (!w || !h) return;
+
+      const imgData = ctx.getImageData(0, 0, w, h).data;
+      let transparentPixels = 0;
+      const step = 16; // Muestreo rápido cada 4 píxeles (16 bytes)
+      let totalSampled = 0;
+
+      for (let i = 3; i < imgData.length; i += step) {
+        totalSampled++;
+        if (imgData[i] < 128) {
+          transparentPixels++;
+        }
+      }
+
+      const ratio = transparentPixels / totalSampled;
+      if (ratio >= 0.46) {
+        revealCompletely(true);
+      }
+    }
+
+    function revealCompletely(celebrate = true) {
+      isRevealed = true;
+      setGuestScratched(currentGuestId, true);
+
+      scratchCanvas.style.opacity = "0";
+      scratchCanvas.style.pointerEvents = "none";
+      shimmerOverlay.style.opacity = "0";
+      scratchStatusText.textContent = "¡Descubierto!";
+      postRevealActions.classList.remove("hidden");
+
+      if (celebrate) {
+        launchConfetti();
+        showToast("¡Eslogan descubierto! Guárdalo para tu camisa", "🎉");
+      }
+    }
+
+    // Eventos Mouse y Touch
+    scratchCanvas.addEventListener("mousedown", (e) => {
+      isDrawing = true;
+      lastPoint = getPointerPos(e);
+      scratchAt(lastPoint);
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!isDrawing) return;
+      scratchAt(getPointerPos(e));
+    });
+    window.addEventListener("mouseup", () => {
+      if (isDrawing) {
+        isDrawing = false;
+        lastPoint = null;
+        checkScratchedPercentage();
+      }
+    });
+
+    scratchCanvas.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      isDrawing = true;
+      lastPoint = getPointerPos(e);
+      scratchAt(lastPoint);
+    }, { passive: false });
+
+    scratchCanvas.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+      if (!isDrawing) return;
+      scratchAt(getPointerPos(e));
+    }, { passive: false });
+
+    scratchCanvas.addEventListener("touchend", () => {
+      if (isDrawing) {
+        isDrawing = false;
+        lastPoint = null;
+        checkScratchedPercentage();
+      }
+    });
+
+    // Redibujar canvas si cambia el tamaño de pantalla y aún no se ha raspado
+    window.addEventListener("resize", () => {
+      if (!isAdminMode && !isRevealed) {
+        resetScratchSurface();
+      }
+    });
+
+    // =========================================================================
+    // 6. CELEBRACIÓN CON CONFETI NAVIDEÑO
+    // =========================================================================
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function launchConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+
+      const colors = ["#f9e29c", "#d4af37", "#b91c1c", "#15803d", "#ffffff"];
+      confettiParticles = [];
+
+      for (let i = 0; i < 110; i++) {
+        confettiParticles.push({
+          x: confettiCanvas.width / 2 + (Math.random() - 0.5) * 140,
+          y: confettiCanvas.height * 0.55,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 14 - 4,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 1
+        });
+      }
+
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let active = false;
+
+      confettiParticles.forEach((p) => {
+        if (p.life <= 0) return;
+        active = true;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35; // gravedad
+        p.vx *= 0.98;
+        p.rotation += p.vRot;
+        p.life -= 0.014;
+
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rotation * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cCtx.restore();
+      });
+
+      if (active) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    // =========================================================================
+    // 7. PANEL DEL ORGANIZADOR (60 INVITADOS SIN REPETICIÓN)
+    // =========================================================================
+    function renderAdminList(filterText = "") {
+      const container = document.getElementById("guestsListContainer");
+      const savedNames = loadGuestNames();
+      const query = filterText.trim().toLowerCase();
+
+      container.innerHTML = "";
+
+      for (let id = 1; id <= 60; id++) {
+        const slogan = getSloganForGuest(id);
+        const guestName = savedNames[id] || "";
+        const guestUrl = buildGuestUrl(id);
+
+        // Filtrado
+        if (query) {
+          const matchId = String(id).includes(query) || `invitado ${id}`.includes(query);
+          const matchName = guestName.toLowerCase().includes(query);
+          const matchSlogan = showSlogansInAdmin && slogan.toLowerCase().includes(query);
+          if (!matchId && !matchName && !matchSlogan) continue;
+        }
+
+        const card = document.createElement("div");
+        card.className = "gold-border-card rounded-2xl p-4 flex flex-col justify-between gap-3 transition hover:border-amber-400/80";
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5 flex-1">
+              <span class="w-9 h-9 rounded-xl gold-pill font-extrabold text-sm flex items-center justify-center shrink-0 shadow">
+                #${id}
+              </span>
+              <div class="flex-1">
+                <input
+                  type="text"
+                  data-guest-id="${id}"
+                  value="${guestName.replace(/"/g, "&quot;")}"
+                  placeholder="Nombre del Invitado ${id}..."
+                  class="guest-name-input w-full bg-black/35 border border-amber-400/25 focus:border-amber-400 rounded-xl px-3 py-1.5 text-sm text-amber-50 placeholder-amber-200/40 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-black/30 border border-amber-400/15 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <span class="text-[11px] uppercase tracking-wider text-amber-300/80 font-bold shrink-0">Eslogan:</span>
+            <p class="text-xs sm:text-sm font-semibold text-amber-100 text-right truncate">
+              ${showSlogansInAdmin ? `“${slogan}”` : "🔒 Oculto (activa el interruptor arriba)"}
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-0.5">
+            <button
+              type="button"
+              data-action="copy"
+              data-id="${id}"
+              class="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-400/25 text-amber-100 text-xs font-semibold transition flex items-center justify-center gap-1"
+            >
+              <span>🔗</span> Copiar
+            </button>
+            <button
+              type="button"
+              data-action="whatsapp"
+              data-id="${id}"
+              class="py-2 px-2.5 rounded-xl bg-emerald-600/85 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center justify-center gap-1 shadow"
+            >
+              <span>💬</span> WhatsApp
+            </button>
+            <button
+              type="button"
+              data-action="preview"
+              data-id="${id}"
+              class="py-2 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/35 text-amber-200 text-xs font-semibold transition flex items-center justify-center gap-1"
+            >
+              <span>👁️</span> Abrir
+            </button>
+          </div>
+        `;
+
+        container.appendChild(card);
+      }
+
+      // Listeners de inputs de nombre
+      container.querySelectorAll(".guest-name-input").forEach((input) => {
+        input.addEventListener("input", (e) => {
+          const id = parseInt(e.target.dataset.guestId, 10);
+          saveGuestName(id, e.target.value);
+        });
+      });
+
+      // Listeners de botones de acción
+      container.querySelectorAll("button[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = parseInt(btn.dataset.id, 10);
+          const action = btn.dataset.action;
+          const url = buildGuestUrl(id);
+          const names = loadGuestNames();
+          const name = names[id] ? ` ${names[id]}` : "";
+
+          if (action === "copy") {
+            copyTextToClipboard(url, `Enlace del Invitado #${id} copiado`);
+          } else if (action === "whatsapp") {
+            const msg = `🎄✨ ¡Hola${name}! Estás invitado(a) a nuestra *Posada Navideña*.\n\n📅 *Fecha:* 24 de diciembre de 2026\n🕕 *Hora:* 6:00 PM\n📍 *Lugar:* En mi casa\n👕 *Código de vestimenta:* Pantalón de pijama y la T-shirt\n\n🪙 Entra a tu pase VIP único (#${id}) y *raspa la tarjeta* para descubrir el eslogan que te tocó para tu camisa 👇\n${url}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+          } else if (action === "preview") {
+            switchToInvitationView(id);
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 8. CAMBIO DE VISTAS Y EVENTOS GENERALES
+    // =========================================================================
+    function switchToAdminView() {
+      isAdminMode = true;
+      document.getElementById("invitationView").classList.add("hidden");
+      document.getElementById("adminView").classList.remove("hidden");
+
+      const isLocal = window.location.protocol === "file:" || window.location.href.startsWith("about:");
+      document.getElementById("localFileWarning").classList.toggle("hidden", !isLocal);
+
+      renderAdminList(document.getElementById("searchGuestInput").value);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchToInvitationView(guestId = currentGuestId) {
+      isAdminMode = false;
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("invitationView").classList.remove("hidden");
+
+      // Actualizar URL sin recargar página (si el entorno lo permite)
+      try {
+        const newUrl = `?invitado=${guestId}`;
+        window.history.replaceState({ guestId }, "", newUrl);
+      } catch (e) {
+        // Ignorar en iframes restringidos
+      }
+
+      initScratchCard(guestId);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Partículas sutiles de ambiente navideño
+    function createSnowParticles() {
+      const container = document.getElementById("snowContainer");
+      for (let i = 0; i < 24; i++) {
+        const flake = document.createElement("div");
+        flake.className = "snow-particle";
+        const size = Math.random() * 4 + 2;
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${Math.random() * 100}vw`;
+        flake.style.animationDuration = `${Math.random() * 10 + 9}s`;
+        flake.style.animationDelay = `${Math.random() * 8}s`;
+        container.appendChild(flake);
+      }
+    }
+
+    // Inicialización al cargar
+    window.addEventListener("DOMContentLoaded", () => {
+      createSnowParticles();
+      parseUrlState();
+
+      if (isAdminMode) {
+        switchToAdminView();
+      } else {
+        switchToInvitationView(currentGuestId);
+      }
+
+      // Botón copiar eslogan revelado
+      document.getElementById("copySloganBtn").addEventListener("click", () => {
+        const slogan = getSloganForGuest(currentGuestId);
+        copyTextToClipboard(
+          `Posada Navideña (Invitado #${currentGuestId}) - Mi eslogan: "${slogan}"`,
+          "¡Eslogan copiado! Listo para tu camisa"
+        );
+      });
+
+      // Botón volver a raspar
+      document.getElementById("resetScratchBtn").addEventListener("click", () => {
+        setGuestScratched(currentGuestId, false);
+        resetScratchSurface();
+      });
+
+      // Navegación entre Invitación y Organizador
+      document.getElementById("openAdminBtn").addEventListener("click", switchToAdminView);
+      document.getElementById("backToInviteBtn").addEventListener("click", () => {
+        switchToInvitationView(currentGuestId);
+      });
+
+      // Buscador en panel organizador
+      document.getElementById("searchGuestInput").addEventListener("input", (e) => {
+        renderAdminList(e.target.value);
+      });
+
+      // Toggle mostrar/ocultar eslóganes
+      document.getElementById("toggleSlogansCheckbox").addEventListener("change", (e) => {
+        showSlogansInAdmin = e.target.checked;
+        renderAdminList(document.getElementById("searchGuestInput").value);
+      });
+
+      // Exportar lista completa de 60 camisas
+      document.getElementById("exportListBtn").addEventListener("click", () => {
+        const names = loadGuestNames();
+        let report = "LISTA DE CAMISAS - POSADA NAVIDEÑA 2026 (60 ÚNICOS)\n";
+        report += "====================================================\n\n";
+        for (let i = 1; i <= 60; i++) {
+          const guestName = names[i] ? ` (${names[i]})` : "";
+          report += `#${i}${guestName}: "${getSloganForGuest(i)}"\nEnlace: ${buildGuestUrl(i)}\n\n`;
+        }
+        copyTextToClipboard(report, "¡Lista completa de 60 camisas copiada!");
+      });
+    });
+  </script>
+</body>
+</html>
